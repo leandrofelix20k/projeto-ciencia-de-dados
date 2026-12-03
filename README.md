@@ -1,6 +1,6 @@
 # Projeto Ciência de Dados (ETL)
 
-Projeto voltado para pipeline ETL, banco de dados PostgreSQL versionado com Flyway e modelos de Machine Learning.
+Projeto acadêmico desenvolvido para a disciplina de Ciência de Dados, com foco na coleta, processamento e análise de dados públicos, utilizando um pipeline ETL, PostgreSQL e técnicas de Machine Learning para explorar dados e desenvolver um modelo preditivo.
 
 ## Estrutura do Projeto
 
