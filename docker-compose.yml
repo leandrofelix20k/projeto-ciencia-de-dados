@@ -1,0 +1,41 @@
+services:
+  # ====================================================
+  # Banco de dados POSTGRESQL
+  # ====================================================
+  db:
+    image: postgres:16.8
+    container_name: postgres_etl
+    restart: always
+    env_file:
+      - ./.env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ====================================================
+  # Flyway para migração e versionamento do banco de dados
+  # ====================================================
+  flyway:
+    image: flyway/flyway:13.6
+    container_name: flyway_etl
+    volumes:
+      - ./database/sql:/flyway/sql
+      - ./database/flyway.conf:/flyway/conf/flyway.conf:ro
+    environment:
+      - FLYWAY_URL=jdbc:postgresql://db:5432/${POSTGRES_DB:-db_etl}
+      - FLYWAY_USER=${POSTGRES_USER:-user_pg}
+      - FLYWAY_PASSWORD=${POSTGRES_PASSWORD:-pass_pg}
+    command: -connectRetries=60 -validateMigrationNaming=True migrate
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
