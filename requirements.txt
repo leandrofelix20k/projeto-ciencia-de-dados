@@ -9,6 +9,7 @@ numpy
 requests
 python-dotenv
 openpyxl
+pyarrow
 
 # Banco de Dados (PostgreSQL)
 sqlalchemy
