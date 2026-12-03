@@ -33,6 +33,7 @@ Antes de começar, certifique-se de ter instalado:
 - [Git](https://git-scm.com/)
 - [Python 3.10+](https://www.python.org/)
 - [Docker](https://www.docker.com/) e Docker Compose
+- **[WSL 2](https://learn.microsoft.com/pt-br/windows/wsl/install)** *(obrigatório apenas no Windows para rodar o Docker Desktop)*
 
 ## Como baixar e configurar
 
@@ -101,3 +102,15 @@ Para aplicar novas migrações com o banco já em execução:
 ```bash
 docker compose run --rm flyway
 ```
+
+## Conexão ao Banco de Dados
+
+Com o container do PostgreSQL em execução (`docker compose up -d`), conecte-se utilizando qualquer cliente PostgreSQL (DBeaver, pgAdmin, DataGrip, `psql`, etc.) com os valores configurados no seu `.env`:
+
+- **Host:** `localhost` *(fora do Docker, use `localhost` em vez de `db`)*
+- **Porta:** `5432` *(ou o valor de `POSTGRES_PORT`)*
+- **Banco de dados:** `db_etl` *(ou o valor de `POSTGRES_DB`)*
+- **Usuário:** `user_pg` *(ou o valor de `POSTGRES_USER`)*
+- **Senha:** `pass_pg` *(ou o valor de `POSTGRES_PASSWORD`)*
+
+O schema inicial do projeto estará disponível em `dominio`.
