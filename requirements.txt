@@ -3,8 +3,13 @@
 #   python -m venv .venv
 #   pip install -r requirements.txt
 
+# ETL e Dados
 pandas
 numpy
 requests
 python-dotenv
 openpyxl
+
+# Banco de Dados (PostgreSQL)
+sqlalchemy
+psycopg2-binary
