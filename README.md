@@ -2,6 +2,12 @@
 
 Projeto desenvolvido para a disciplina de Ciência de Dados, com foco na coleta, processamento e análise de dados públicos, utilizando um pipeline ETL, PostgreSQL e técnicas de Machine Learning para explorar dados e desenvolver um modelo preditivo.
 
+## Integrantes
+
+- **José Kauã de Lima Souza** 
+- **Leandro Felix de Almeida Silva**
+- **Davi Barbosa Gibson** 
+
 ## Estrutura do Projeto
 
 ```text
