@@ -1,8 +1,8 @@
 -- ============================================================================
--- V2: Carga inicial das 27 capitais brasileiras em dominio.tb_dim_capital
+-- V2: Carga inicial das 27 capitais brasileiras em core.tb_capital
 -- ============================================================================
 
-INSERT INTO dominio.tb_dim_capital (codigo_ibge, codigo_ibge_7, nome, uf, regiao) VALUES
+INSERT INTO core.tb_capital (codigo_ibge, codigo_ibge_7, nome, uf, regiao) VALUES
     -- Norte
     ('110020', '1100205', 'Porto Velho',    'RO', 'Norte'),
     ('120040', '1200401', 'Rio Branco',     'AC', 'Norte'),
