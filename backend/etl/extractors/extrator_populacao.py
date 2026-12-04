@@ -5,6 +5,7 @@ import logging
 import requests
 
 from backend.etl.loaders.loader_capital import LoaderCapital
+from backend.utils.logger import configurar_logging
 
 # Anos que deseja extrair da API do IBGE
 ANOS = [2022, 2026]
@@ -70,5 +71,5 @@ def executar(anos=ANOS):
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+    configurar_logging()
     executar()
