@@ -1,4 +1,4 @@
-"""Loader responsável por atualizar população e IDHM em dominio.tb_dim_capital."""
+"""Loader responsável pela leitura de capitais e carga de população anual no PostgreSQL."""
 
 import logging
 from typing import Iterable, Tuple
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class LoaderCapital:
-    """Carrega atributos demográficos (população e IDHM) em dominio.tb_dim_capital."""
+    """Gerencia consultas em core.tb_capital e carga em dominio.tb_populacao_anual."""
 
     def carregar_capitais(self) -> list[tuple[str, str]]:
         """Retorna lista de (codigo_ibge, codigo_ibge_7) cadastrados no banco."""
@@ -23,7 +23,7 @@ class LoaderCapital:
             cursor.execute(
                 """
                 SELECT codigo_ibge, codigo_ibge_7
-                FROM dominio.tb_dim_capital
+                FROM core.tb_capital
                 ORDER BY codigo_ibge
                 """
             )
@@ -34,21 +34,21 @@ class LoaderCapital:
             if conn:
                 conn.close()
 
-    def atualizar_populacao_idhm(
-        self, registros: Iterable[Tuple[int | None, float | None, str]]
+    def carregar_populacao_anual(
+        self, registros: Iterable[Tuple[str, int, int]]
     ) -> int:
         """
-        Atualiza populacao e idhm em lote na tabela dominio.tb_dim_capital.
+        Executa upsert em lote na tabela dominio.tb_populacao_anual.
 
         Args:
-            registros: Iterável de tuplas (populacao, idhm, codigo_ibge).
+            registros: Iterável de tuplas (codigo_ibge, ano, populacao).
 
         Returns:
-            Quantidade de registros enviados para atualização.
+            Quantidade de registros enviados para upsert.
         """
         dados = list(registros)
         if not dados:
-            logger.warning("Nenhum registro para atualizar em dominio.tb_dim_capital.")
+            logger.warning("Nenhum registro para carregar em dominio.tb_populacao_anual.")
             return 0
 
         conn = None
@@ -57,25 +57,25 @@ class LoaderCapital:
             conn = get_conexao_postgres()
             cursor = conn.cursor()
 
-            sql_update = """
-                UPDATE dominio.tb_dim_capital
-                SET populacao = %s,
-                    idhm = %s
-                WHERE codigo_ibge = %s
+            sql_upsert = """
+                INSERT INTO dominio.tb_populacao_anual (codigo_ibge, ano, populacao)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (codigo_ibge, ano) DO UPDATE SET
+                    populacao = EXCLUDED.populacao
             """
 
             logger.info(
-                "Atualizando população e IDHM de %d capitais em dominio.tb_dim_capital...",
+                "Fazendo upsert de %d registros em dominio.tb_populacao_anual...",
                 len(dados),
             )
-            execute_batch(cursor, sql_update, dados)
+            execute_batch(cursor, sql_upsert, dados)
             conn.commit()
-            logger.info("Atualização de dominio.tb_dim_capital concluída com sucesso.")
+            logger.info("Carga em dominio.tb_populacao_anual concluída com sucesso.")
             return len(dados)
         except Exception as exc:
             if conn:
                 conn.rollback()
-            logger.error("Erro ao atualizar dominio.tb_dim_capital: %s", exc)
+            logger.error("Erro ao carregar dominio.tb_populacao_anual: %s", exc)
             raise
         finally:
             if cursor:
