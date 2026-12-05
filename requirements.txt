@@ -11,6 +11,11 @@ python-dotenv
 openpyxl
 pyarrow
 
+# Machine Learning
+scikit-learn
+joblib
+matplotlib
+
 # Banco de Dados (PostgreSQL)
 sqlalchemy
 psycopg2-binary
