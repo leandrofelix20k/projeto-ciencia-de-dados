@@ -33,17 +33,20 @@ def linha(nome, y, prob, limiar):
 def main(capital="São Paulo"):
     pacote = joblib.load(PASTA_MODELOS / "rf_classificador_surto.joblib")
     modelo, feats = pacote["modelo"], pacote["features"]
-    limiar, limiar_surto = pacote["limiar_decisao"], pacote["limiar_surto_incidencia"]
+    limiar = pacote["limiar_decisao"]
+    limiares_cap = pacote["limiar_surto_por_capital"]
 
-    base = montar_base(pd.read_csv(ARQ_DATASET))
-    base["surto"] = (base["inc_alvo"] >= limiar_surto).astype(int)
+    base, _ = montar_base(pd.read_csv(ARQ_DATASET), limiares_por_capital=limiares_cap)
+
     treino = base[base["ano_alvo"].isin(ANOS_TREINO)].copy()
     valid = base[base["ano_alvo"] == ANO_VALIDACAO].copy()
     treino["prob"] = modelo.predict_proba(treino[feats])[:, 1]
     valid["prob"] = modelo.predict_proba(valid[feats])[:, 1]
-    baseline = (valid["inc_lag1"] >= limiar_surto).astype(float)
+    baseline = (valid["inc_lag1"].to_numpy() >= valid["limiar_cap"].to_numpy()).astype(float)
 
-    print(f"Surto = incidência >= {limiar_surto:.1f}/100 mil | limiar de decisão = {limiar:.2f}\n")
+    limiar_capital_atual = limiares_cap.get(capital, np.nan)
+    print(f"Surto = P80 por capital ({capital}: >= {limiar_capital_atual:.1f}/100 mil) "
+          f"| limiar de decisão = {limiar:.2f}\n")
 
     print("=== 1. Ganha do baseline? (validação) ===")
     r1 = pd.DataFrame([linha("Baseline (semana anterior)", valid["surto"], baseline, 0.5),
@@ -72,22 +75,26 @@ def main(capital="São Paulo"):
     print((imp * 100).round(1).astype(str).add(" %").to_string())
 
     print(f"\n=== 4b. {capital} em {ANO_VALIDACAO}: probabilidade x real ===")
-    cap = valid[valid["capital"] == capital].sort_values("semana")
+    cap = valid[valid["capital"] == capital].sort_values(["ano", "semana"]).reset_index(drop=True)
     if cap.empty:
         print("Capital não encontrada. Opções:", sorted(valid["capital"].unique()))
         return
+
+    cap["sem_plot"] = np.arange(1, len(cap) + 1)
+
     for _, r in cap.iterrows():
         barra = "#" * int(r["prob"] * 20)
         real = "SURTO" if r["surto"] else ""
-        print(f"sem {int(r['semana']) + 1:>2} | prob {r['prob']:.2f} {barra:<20} | "
-              f"incid {r['inc_alvo']:7.1f} {real}")
+        print(f"sem {int(r['sem_plot']):>2} | prob {r['prob']:.2f} {barra:<20} | "
+            f"incid {r['inc_alvo']:7.1f} {real}")
 
     try:
         import matplotlib.pyplot as plt
         fig, ax1 = plt.subplots(figsize=(11, 4))
-        sem = cap["semana"] + 1
+        sem = cap["sem_plot"]
         ax1.bar(sem, cap["inc_alvo"], color="lightgray", label="incidência real")
-        ax1.axhline(limiar_surto, color="gray", ls="--", label="limiar de surto (P80)")
+        ax1.axhline(limiar_capital_atual, color="gray", ls="--",
+                    label=f"limiar de surto {capital} (P80)")
         ax1.set_xlabel("semana epidemiológica"); ax1.set_ylabel("casos / 100 mil hab.")
         ax2 = ax1.twinx()
         ax2.plot(sem, cap["prob"], color="crimson", marker="o", ms=3, label="prob. de surto")
