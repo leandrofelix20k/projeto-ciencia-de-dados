@@ -8,7 +8,7 @@ from backend.etl.loaders.loader_capital import LoaderCapital
 from backend.utils.logger import configurar_logging
 
 # Anos que deseja extrair da API do IBGE
-ANOS = [2022, 2026]
+ANOS = [2022, 2023, 2024, 2025, 2026]
 
 URL_CENSO_2022 = (
     "https://servicodados.ibge.gov.br/api/v3/agregados/4714"
@@ -64,6 +64,13 @@ def executar(anos=ANOS):
     for cod6, cod7 in capitais:
         for ano in anos:
             pop = populacao_por_capital.get((cod7, ano))
+            # IBGE não publicou estimativa em 2023 (ano de divulgação do Censo 2022):
+            # interpola linearmente entre 2022 e 2024 quando disponíveis.
+            if pop is None and ano == 2023:
+                pop_2022 = populacao_por_capital.get((cod7, 2022))
+                pop_2024 = populacao_por_capital.get((cod7, 2024))
+                if pop_2022 is not None and pop_2024 is not None:
+                    pop = round((pop_2022 + pop_2024) / 2)
             if pop is not None:
                 registros.append((cod6, ano, pop))
 
