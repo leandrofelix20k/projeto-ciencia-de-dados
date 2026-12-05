@@ -1,0 +1,6 @@
+modelo,MAE,RMSE,R2,Top5 %
+Baseline (repete atual),5.68,15.89,0.85,84.53
+RF só casos,5.69,14.47,0.88,83.4
+RF casos + socio,5.79,14.79,0.87,81.51
+RF casos + clima,5.77,15.36,0.86,83.77
+RF completo,5.73,14.71,0.88,84.15

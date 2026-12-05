@@ -26,3 +26,4 @@ Thumbs.db
 
 # Outros arquivos:
 arquivos/kb
+ai/models/*.joblib
