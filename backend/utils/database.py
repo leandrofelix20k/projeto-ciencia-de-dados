@@ -11,11 +11,11 @@ load_dotenv(RAIZ_PROJETO / ".env")
 
 
 def _resolver_host_postgres() -> str:
-    """Usa 'localhost' fora do Docker caso POSTGRES_HOST esteja como 'db'."""
-    host = os.getenv("POSTGRES_HOST", "localhost")
+    """Usa '127.0.0.1' fora do Docker para evitar falha de IPv6 (::1) no Windows."""
+    host = os.getenv("POSTGRES_HOST", "127.0.0.1")
     rodando_em_docker = Path("/.dockerenv").exists()
-    if host == "db" and not rodando_em_docker:
-        return "localhost"
+    if host in ("db", "localhost") and not rodando_em_docker:
+        return "127.0.0.1"
     return host
 
 

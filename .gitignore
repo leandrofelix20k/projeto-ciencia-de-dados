@@ -26,4 +26,9 @@ Thumbs.db
 
 # Outros arquivos:
 arquivos/kb
+
+# Frontend (Angular / Node)
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
 ai/models/*.joblib

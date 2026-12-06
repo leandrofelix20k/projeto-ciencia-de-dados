@@ -19,3 +19,11 @@ matplotlib
 # Banco de Dados (PostgreSQL)
 sqlalchemy
 psycopg2-binary
+
+# API Backend
+fastapi
+uvicorn
+
+# Machine Learning
+scikit-learn
+joblib
