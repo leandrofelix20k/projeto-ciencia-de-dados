@@ -7,7 +7,7 @@ from backend.utils.logger import configurar_logging
 
 # Intervalo de anos consolidado na tabela do modelo (2026 permanece nas tabelas-fonte)
 ANO_INICIO = 2022
-ANO_FIM = 2025
+ANO_FIM = 2026
 
 logger = logging.getLogger(__name__)
 
