@@ -1,33 +1,36 @@
-# Projeto Ciência de Dados (ETL)
+# Projeto Ciência de Dados — Previsão de Surto de Dengue
 
-Projeto desenvolvido para a disciplina de Ciência de Dados, com foco na coleta, processamento e análise de dados públicos, utilizando um pipeline ETL, PostgreSQL e técnicas de Machine Learning para explorar dados e desenvolver um modelo preditivo.
+Projeto desenvolvido para a disciplina de Ciência de Dados, com foco na coleta, processamento e análise de dados públicos (dengue, clima, população e indicadores socioeconômicos das 27 capitais brasileiras), utilizando pipeline ETL em Python, PostgreSQL + Flyway, Machine Learning (RandomForest), API FastAPI e interface Angular.
 
 ## Integrantes
 
-- **José Kauã de Lima Souza** 
+- **José Kauã de Lima Souza**
 - **Leandro Felix de Almeida Silva**
-- **Davi Barbosa Gibson** 
+- **Davi Barbosa Gibson**
 
 ## Estrutura do Projeto
 
 ```text
 projeto-ciencia-de-dados/
 ├── backend/
-│   └── etl/
-│       ├── extractors/       # Extração de dados
-│       ├── transformers/     # Transformação e limpeza
-│       └── loaders/          # Carga no banco de dados
-├── frontend/                 # Interface do usuário
+│   ├── api/                  # API REST em FastAPI (GET /capitais, POST /prever-surto)
+│   ├── etl/
+│   │   ├── extractors/       # Extração (IBGE, indicadores CSV, dengue, clima)
+│   │   ├── transformers/     # Consolidação da tabela do modelo (tb_dataset_modelo)
+│   │   └── loaders/          # Carga em lote no PostgreSQL
+│   └── utils/                # Conexão com banco, sanitizer e logger
+├── frontend/                 # Interface web em Angular (porta 4200)
 ├── database/
-│   ├── init/                 # Script inicial do banco (criação do schema `dominio`)
-│   ├── sql/                  # Migrações versionadas pelo Flyway
+│   ├── init/                 # Criação inicial dos schemas `core` e `dominio`
+│   ├── sql/                  # Migrações versionadas pelo Flyway (V1–V7)
 │   └── flyway.conf           # Configuração do Flyway
 ├── ai/
-│   ├── models/               # Modelos de Machine Learning salvos
-│   ├── training/             # Scripts de treinamento
-│   └── predictions/          # Geração de previsões
+│   ├── models/               # Modelo treinado (.joblib)
+│   ├── training/             # Treinamento e avaliação do classificador de surto
+│   └── predictions/          # Métricas, previsões e gráficos
+├── arquivos/                 # Datasets CSV/Parquet tratados
 ├── docs/                     # Documentação do projeto
-├── docker-compose.yml        # Containers do PostgreSQL e Flyway
+├── docker-compose.yml        # Containers do PostgreSQL, Flyway e Frontend Angular
 ├── .env-modelo               # Modelo de variáveis de ambiente
 └── requirements.txt          # Dependências Python
 ```
@@ -84,23 +87,53 @@ cp .env-modelo .env
 
 > Nunca versione o arquivo `.env` no Git.
 
-### 4. Subir o banco de dados (PostgreSQL + Flyway)
+### 4. Subir os containers (PostgreSQL + Flyway + Angular)
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
 Esse comando:
-1. Inicia o **PostgreSQL** e executa os scripts em `database/init/` (criando o schema `dominio`).
-2. Executa o **Flyway** para aplicar as migrações pendentes em `database/sql/`.
+1. Inicia o **PostgreSQL** e cria os schemas `core` e `dominio` (`database/init/`).
+2. Executa o **Flyway** aplicando as migrações `V1`–`V7` (`database/sql/`).
+3. Sobe o **Frontend Angular** em `http://localhost:4200`.
+
+> Na primeira vez em um dispositivo novo, instale os pacotes do Angular dentro do container:
+> ```bash
+> docker exec frontend_etl npm install --no-audit --no-fund
+> docker restart frontend_etl
+> ```
+
+### 5. Executar o Pipeline ETL
+
+Com o `.venv` ativo e o PostgreSQL rodando, execute os extratores e o consolidador na raiz do projeto:
+
+```powershell
+python -m backend.etl.extractors.extrator_populacao
+python -m backend.etl.extractors.extrator_indicadores_socioeconomicos
+python -m backend.etl.extractors.extrator_dengue
+python -m backend.etl.extractors.extrator_clima
+python -m backend.etl.transformers.gerar_dataset_modelo
+```
+
+### 6. Treinar o Modelo e Subir a API (FastAPI)
+
+```powershell
+python -m ai.training.treinar_classificador_surto
+uvicorn backend.api.main:app --reload --port 8000
+```
+
+## Acessando a Aplicação
+
+- **Frontend Angular:** http://localhost:4200
+- **Documentação interativa da API (Swagger):** http://localhost:8000/docs
 
 ## Versionamento do Banco (Flyway)
 
 Adicione novas migrações na pasta `database/sql/` seguindo o padrão:
 
 ```text
-V1__descricao_da_migracao.sql
-V2__outra_alteracao.sql
+V8__descricao_da_migracao.sql
 ```
 
 Para aplicar novas migrações com o banco já em execução:
@@ -119,4 +152,4 @@ Com o container do PostgreSQL em execução (`docker compose up -d`), conecte-se
 - **Usuário:** `user_pg` *(ou o valor de `POSTGRES_USER`)*
 - **Senha:** `pass_pg` *(ou o valor de `POSTGRES_PASSWORD`)*
 
-O schema inicial do projeto estará disponível em `dominio`.
+As tabelas do projeto ficam organizadas nos schemas **`core`** (`tb_capital`) e **`dominio`** (`tb_dengue_semanal`, `tb_clima_mensal`, `tb_populacao_anual`, `tb_indicadores_socioeconomicos`, `tb_dataset_modelo`).
